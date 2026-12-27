@@ -1,9 +1,13 @@
 # agent-skill-router
 
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](package.json) [![skills](https://img.shields.io/badge/agent--skills-standard-6f42c1.svg)](SKILL.md)
+[![npm version](https://img.shields.io/npm/v/agent-skill-router.svg)](https://www.npmjs.com/package/agent-skill-router) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](package.json) [![skills](https://img.shields.io/badge/agent--skills-standard-6f42c1.svg)](SKILL.md)
 
 > **让 Agent 自己知道，这轮任务该先用哪个 Skill。**
 > 零模型调用、确定性触发的「任务 → Skill 路由器」：一条不到 50 字的提示，把应用市场里装好的 skill 真正用起来。
+>
+> 作者：[Esa-M-JZ](https://github.com/Esa-M-JZ) · npm：[agent-skill-router](https://www.npmjs.com/package/agent-skill-router)
+>
+> 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
 你在 DSH Market、skills.sh 或 `npx skills add` 里装了一堆 skill，可 Agent 干活时还是经常**直接凭模型本事硬做**——不是 skill 不行，是每轮上下文里每个 skill 只占一行 description，几十个挤在一起，模型想不起来该用哪个。
 
@@ -89,13 +93,17 @@ node ~/.agents/skills/agent-skill-router/bin/skill-router.mjs scan
 
 ### 方式二：CLI / 库（不装 skill 也能用）
 
+已发布到 npm：[agent-skill-router](https://www.npmjs.com/package/agent-skill-router)，可以免克隆直接用 `npx`：
+
 ```bash
 # 文本模式：命中输出一行提示，未命中静默
-node bin/skill-router.mjs route "帮我把这篇文案变成口播视频"
+npx agent-skill-router route "帮我把这篇文案变成口播视频"
 
 # JSON 模式：便于 Agent / 脚本解析
-node bin/skill-router.mjs route "帮我做一个落地页，要高级一点" --json
+npx agent-skill-router route "帮我做一个落地页，要高级一点" --json
 ```
+
+或者克隆后跑 `node bin/skill-router.mjs route "..."`（等价）：
 
 ```json
 {
@@ -138,7 +146,13 @@ import { compileRules, decide, filterDecision, hintText } from 'agent-skill-rout
 这是「模型不用自己想起路由」的完全体：插件在每条人类消息入库后做判断，并在模型第一轮请求之前把提示注入会话（显示为一条可折叠的「已注入上下文」提示行，不会冒充你说的话）。
 
 ```bash
-# 1. 装插件（用 GitHub Release 的 tgz）
+# 1. 装插件（已发布到 npm）
+dsh plugin --profile desktop add agent-skill-router
+```
+
+备用：用 GitHub Release 的 tgz 安装：
+
+```bash
 dsh plugin --profile desktop add https://github.com/Esa-M-JZ/agent-skill-router/releases/download/v0.2.0/agent-skill-router-0.2.0.tgz
 ```
 
@@ -220,7 +234,7 @@ npm pack          # 生成 agent-skill-router-0.2.0.tgz
 - 规则是**关键词 / 正则**，不是语义模型：说法太绕会漏判（`--json` 看 `reason: no-rule`，补一条 `match` 即可）；也可能误命中（用 `skipIf` 或把规则写窄）。这是故意的：确定性、零成本、可预测。
 - 它只负责「让模型想起来用 skill」，最终加载与否仍由模型决定；DSH 插件可用 `decisions.jsonl` 里的 `used` / `afterHint` 核对遵守率。
 - 通用 Skill 方式依赖 Agent 愿意按描述加载本 skill；如果你的 Agent 对 skill 触发很保守，用 DSH 原生插件或加一行 AGENTS.md 提示最稳。
-- 本仓库尚未发布到 npm（包名 `agent-skill-router` 已预留）；目前通过 GitHub / skills CLI 安装。
+- npm 包 `agent-skill-router` 只包含路由核心、CLI 与 DSH 插件；`test/` 与截图不在包内（GitHub 仓库里有）。
 
 ## 作者的其他作品
 
