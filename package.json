@@ -1,0 +1,56 @@
+{
+  "name": "agent-skill-router",
+  "version": "0.2.0",
+  "description": "任务→Skill 路由器：零模型调用、确定性地判断这轮任务该先加载哪些已安装的 skill。通用 SKILL.md + CLI，附带 DeepSeek Harness 原生插件（自动注入提示，~40 token/命中）。",
+  "license": "MIT",
+  "author": "Esa-M-JZ",
+  "type": "module",
+  "main": "./index.js",
+  "bin": {
+    "agent-skill-router": "bin/skill-router.mjs",
+    "skill-router": "bin/skill-router.mjs"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./router": "./router.js",
+    "./installed": "./installed.js",
+    "./rules": "./rules.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "index.js",
+    "router.js",
+    "installed.js",
+    "rules.json",
+    "cordis.patch.yml",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "docs/"
+  ],
+  "keywords": [
+    "agent-skills",
+    "skill-router",
+    "skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "deepseek-harness",
+    "dsh-plugin",
+    "ai-agent"
+  ],
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.2.1-rc.2"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

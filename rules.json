@@ -1,0 +1,415 @@
+{
+ "version": 1,
+ "enabled": true,
+ "rehintMs": 300000,
+ "note": "agent-skill-router 路由规则（示例：作者本机 55 个 skill 的实战表，按你的技能表改即可）。按顺序匹配，先命中先用；改完保存即生效（每次 route 重新读取）。match/skipIf 是正则（不区分大小写）；also 是命中后的附加条件技能；hint 会带进提示文本。CLI 会自动过滤掉本机没装的 skill。",
+ "rules": [
+  {
+   "id": "cli-codex",
+   "match": [
+    "(用|调用|调)\\s*codex",
+    "codex\\s+(exec|cli)",
+    "codex\\s*命令行"
+   ],
+   "skills": [
+    "codex-cli-calling"
+   ],
+   "hint": "终端里调 Codex 用 codex exec"
+  },
+  {
+   "id": "cli-grok",
+   "match": [
+    "(用|调用)\\s*grok(\\s+cli)?",
+    "grok\\s+-p"
+   ],
+   "skills": [
+    "grok-cli-calling"
+   ],
+   "hint": "grok -p 非交互调用"
+  },
+  {
+   "id": "cli-hermes",
+   "match": [
+    "(用|调用)\\s*hermes",
+    "hermes\\s+chat"
+   ],
+   "skills": [
+    "hermes-cli-calling"
+   ]
+  },
+  {
+   "id": "cli-kimi",
+   "match": [
+    "(用|调用)\\s*kimi\\s*(cli|code)?",
+    "kimi\\s+-p"
+   ],
+   "skills": [
+    "kimi-cli-calling"
+   ]
+  },
+  {
+   "id": "find-skills",
+   "match": [
+    "(有没有|找个?|推荐|装个?|安装|搜索?|查找).{0,8}(skill|技能)",
+    "(skill|技能).{0,8}(有没有|推荐|安装|搜索|查找|扩展)",
+    "扩展.{0,4}能力",
+    "find[- ]?skills"
+   ],
+   "skills": [
+    "find-skills"
+   ],
+   "hint": "先搜再装，别硬写新技能"
+  },
+  {
+   "id": "vision",
+   "match": [
+    "(看|读|识别|分析|理解).{0,6}(这张|这几张|这个|下面|上面|附图|我发|刚发)?.{0,4}(图片|截图|照片|图)",
+    "(这张|这几张|下面|上面|附图|我发的|发你|刚发).{0,4}(图片|截图|照片|图)",
+    "(图片|截图|照片|图).{0,4}(里|中)(写|说|是什么|有什么|文字)",
+    "识别.{0,4}(图片|截图|图)",
+    "^看.{0,3}图"
+   ],
+   "skills": [
+    "vision-see"
+   ],
+   "hint": "用视觉模型读图里的文字/布局"
+  },
+  {
+   "id": "browser",
+   "match": [
+    "浏览器",
+    "(打开|访问|进入|登录).{0,8}(网页|网站|网址|页面|链接|后台|系统|https?://)",
+    "https?://",
+    "(抓取|爬取|采集).{0,6}(页面|网页|数据|内容)",
+    "(填|填写).{0,4}(表单|表格|问卷)",
+    "点.{0,4}按钮",
+    "(测试|测一下).{0,4}(网站|网页|页面|web)",
+    "截图(给我|一下|下来|保存)|截个图|截屏|帮我截图|帮我截个图",
+    "web\\s*app",
+    "agent-browser"
+   ],
+   "skills": [
+    "agent-browser"
+   ],
+   "hint": "用 agent-browser 操作，别靠猜页面"
+  },
+  {
+   "id": "video-hyperframes",
+   "match": [
+    "hyperframes",
+    "(网页|html|css).{0,10}(导出|渲染|转成|做成).{0,4}(视频|mp4)"
+   ],
+   "skills": [
+    "hyperframes"
+   ],
+   "hint": "先 hyperframes，再按需 hyperframes-cli"
+  },
+  {
+   "id": "video-shotcraft",
+   "match": [
+    "宣传片",
+    "产品视频",
+    "\\bpromo\\b",
+    "预告片",
+    "(前端|网页|项目|作品).{0,8}(做成|转成|变成|拍成).{0,6}(视频|大片|宣传)"
+   ],
+   "skills": [
+    "video-shotcraft"
+   ],
+   "hint": "镜头配方卡 + 真截图合成"
+  },
+  {
+   "id": "video-talkcraft",
+   "match": [
+    "口播.{0,4}(视频|成片|画面|配音)",
+    "(文案|稿子|文章|配音).{0,8}(变|转|做成|生成|配).{0,6}(视频|画面|成片)",
+    "配音.{0,6}(配画面|加画面|出视频)",
+    "数字人.{0,4}(视频|口播)"
+   ],
+   "skills": [
+    "video-talkcraft"
+   ],
+   "hint": "逐字稿→配音→分镜→Remotion 成片"
+  },
+  {
+   "id": "video-explainer",
+   "match": [
+    "(科普|讲解|知识|原理|解说).{0,6}(视频|动画)",
+    "(视频|动画).{0,6}(科普|讲解)",
+    "\\bmg\\b|mg\\s*动画",
+    "科普视频"
+   ],
+   "skills": [
+    "anything2explainer"
+   ],
+   "hint": "黑底 MG 讲解视频模板直接出片"
+  },
+  {
+   "id": "video-remotion",
+   "match": [
+    "remotion"
+   ],
+   "skills": [
+    "remotion-best-practices"
+   ],
+   "hint": "先总入口，再按需子技能"
+  },
+  {
+   "id": "zimeiti",
+   "match": [
+    "自媒体",
+    "短视频",
+    "抖音",
+    "小红书",
+    "视频号",
+    "b站|哔哩哔哩|bilibili",
+    "up\\s*主",
+    "涨粉",
+    "做号|起号",
+    "爆款",
+    "对标(账号|视频|博主)?",
+    "选题",
+    "拍视频|拍什么",
+    "口播稿|逐字稿",
+    "(视频|账号).{0,4}标题",
+    "起标题",
+    "标题.{0,4}(怎么|好不好|改)",
+    "系列策划",
+    "变现",
+    "太上老君|炼丹炉|tslj"
+   ],
+   "skills": [
+    "taishang-laojun"
+   ],
+   "hint": "先总控，再按需 tslj-idea/select/open/script/title/series/monetize"
+  },
+  {
+   "id": "web-new",
+   "match": [
+    "(做|建|制作|搭建|写|设计|重做|改版|生成|搞|整).{0,12}(网页|网站|落地页|landing\\s*page|个人主页|个人网站|作品集|官网|页面|界面|前端)",
+    "(网页|页面|界面|网站|落地页).{0,8}(太丑|很丑|丑|太模板|模板感|没设计感|高级感|设计感|质感|好看)",
+    "hallmark",
+    "落地页|landing\\s*page"
+   ],
+   "skills": [
+    "hallmark",
+    "taste-skill"
+   ],
+   "hint": "先 hallmark 定方向，再 taste-skill 拉审美",
+   "also": [
+    {
+     "match": [
+      "动效|动画|滚动|转场|视差"
+     ],
+     "skills": [
+      "gsap-animation"
+     ]
+    },
+    {
+     "match": [
+      "组件|光标|特效"
+     ],
+     "skills": [
+      "react-bits"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web-motion",
+   "match": [
+    "(网页|页面|网站|滚动|按钮|卡片).{0,8}(动画|动效|转场|过渡|滚动效果)",
+    "滚动触发",
+    "\\bgsap\\b",
+    "时间线动画",
+    "页面转场",
+    "滚动特效",
+    "(加|做).{0,4}(滚动|转场|视差).{0,4}(动画|动效|效果)?"
+   ],
+   "skills": [
+    "gsap-animation"
+   ],
+   "hint": "滚动/时间线/转场用 GSAP"
+  },
+  {
+   "id": "web-reactbits",
+   "match": [
+    "react[- ]?bits",
+    "(动画|动效)?组件库",
+    "光标效果",
+    "文字动画",
+    "背景特效"
+   ],
+   "skills": [
+    "react-bits"
+   ],
+   "hint": "217+ 现成动画组件直接拿来用"
+  },
+  {
+   "id": "career-pack",
+   "match": [
+    "生涯数据包",
+    "我是谁",
+    "我的经历",
+    "我的背景",
+    "我的作品集",
+    "账号数据",
+    "面试话术",
+    "dsh-task-eta",
+    "自建插件",
+    "我的插件",
+    "我的生涯",
+    "我的个人资料|我的资料"
+   ],
+   "skills": [
+    "minjianzhe-career-pack"
+   ],
+   "hint": "先读本地生涯数据包再答，数字不许改"
+  },
+  {
+   "id": "resume-interview",
+   "match": [
+    "模拟面试",
+    "面试准备",
+    "面试题",
+    "面试练习|面试彩排",
+    "(准备|练习|模拟).{0,4}面试"
+   ],
+   "skills": [
+    "resume-hiring-manager"
+   ],
+   "hint": "扮演招聘经理出题打分"
+  },
+  {
+   "id": "resume-diagnose",
+   "match": [
+    "(诊断|审计|扫描|评估|检查|优化).{0,4}简历",
+    "简历.{0,6}(诊断|问题|为什么|收不到|没回音|优化|评估)",
+    "为什么.{0,6}简历.{0,6}(收不到|没回音|没面试)",
+    "收不到面试"
+   ],
+   "skills": [
+    "resume-diagnoser"
+   ],
+   "hint": "先诊断，再按 recruiter→rewriter 顺序"
+  },
+  {
+   "id": "resume-keyword",
+   "match": [
+    "简历.{0,8}(关键词|jd|匹配)",
+    "(关键词|jd|岗位要求).{0,8}简历",
+    "匹配度|热词|缺失技能"
+   ],
+   "skills": [
+    "resume-recruiter"
+   ],
+   "hint": "招聘官视角给关键词与废词"
+  },
+  {
+   "id": "resume-rewrite",
+   "match": [
+    "(改|改写|重写|优化|润色|量化|打磨|修改).{0,6}简历",
+    "简历.{0,6}(经历|bullet|改写|修改|打磨)",
+    "(改|润色|量化).{0,4}(工作)?经历"
+   ],
+   "skills": [
+    "resume-rewriter"
+   ],
+   "hint": "XYZ 公式量化；还没诊断就先 diagnoser→recruiter"
+  },
+  {
+   "id": "resume-general",
+   "match": [
+    "简历|resume|求职|投简历|投递|\\boffer\\b|面试"
+   ],
+   "skills": [
+    "resume-diagnoser",
+    "resume-recruiter"
+   ],
+   "hint": "诊断→关键词匹配；要改经历再加 resume-rewriter"
+  },
+  {
+   "id": "grill-docs",
+   "match": [
+    "(代码库|现有代码|已有项目|老项目).{0,12}(方案|设计|架构|重构|改版)",
+    "\\badr\\b|决策记录|架构决策"
+   ],
+   "skills": [
+    "grill-with-docs"
+   ],
+   "hint": "边追问边写 ADR 与术语表"
+  },
+  {
+   "id": "grill-me",
+   "match": [
+    "(出|写|给|想|定|做).{0,6}(个|份)?(方案|计划|架构|规划|设计思路)",
+    "方案.{0,8}(怎么|可行|靠谱|评审|讨论|对不对|行不行)",
+    "想法.{0,8}(怎么|可行|好不好|靠谱|值不值得)",
+    "技术选型",
+    "(要不要|该不该|值不值得)(做|上|搞|用)",
+    "帮我.{0,4}(规划|设计一下|出主意)",
+    "架构.{0,4}设计",
+    "(设计|定).{0,4}(架构|系统|技术方案)"
+   ],
+   "skills": [
+    "grill-me"
+   ],
+   "hint": "先澄清需求与关键取舍，再动手"
+  },
+  {
+   "id": "code",
+   "match": [
+    "写代码|改代码|写个?代码",
+    "重构",
+    "修\\s*(bug|BUG|缺陷)",
+    "debug|调试",
+    "报错|异常|编译失败|跑不起来",
+    "单元测试|单测",
+    "写个?(函数|脚本|接口|模块|组件|类)",
+    "实现.{0,8}(功能|接口|函数|模块)"
+   ],
+   "skills": [
+    "karpathy-guidelines"
+   ],
+   "hint": "先澄清需求→极简→外科手术式修改"
+  },
+  {
+   "id": "humanizer",
+   "match": [
+    "去\\s*ai\\s*味|ai\\s*味",
+    "套话",
+    "像\\s*(ai|gpt|chatgpt)",
+    "太机械|很机械",
+    "润色",
+    "改得自然|更自然|口语化|人味|像人写的",
+    "(写|改|润色|起草).{0,4}(文案|邮件|文章|公众号|小红书笔记|朋友圈|pr\\s*描述|readme|自我介绍)",
+    "文案"
+   ],
+   "skills": [
+    "humanizer"
+   ],
+   "hint": "交付文本前过一遍去 AI 味"
+  },
+  {
+   "id": "memory",
+   "match": [
+    "(整理|合并|去重|清理).{0,6}记忆",
+    "记忆.{0,6}(整理|去重|合并|复盘)"
+   ],
+   "skills": [
+    "memory-consolidate"
+   ]
+  },
+  {
+   "id": "office",
+   "match": [
+    "(做|写|改|生成|整理|合并|做个).{0,6}(word|excel|ppt|幻灯片|演示文稿|表格|汇报材料)",
+    "\\b(word|excel|ppt)\\b",
+    "幻灯片"
+   ],
+   "skills": [
+    "office"
+   ]
+  }
+ ]
+}
