@@ -1,6 +1,6 @@
 {
   "name": "agent-skill-router",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "任务→Skill 路由器：零模型调用、确定性地判断这轮任务该先加载哪些已安装的 skill。通用 SKILL.md + CLI，附带 DeepSeek Harness 原生插件（自动注入提示，~40 token/命中）。",
   "license": "MIT",
   "author": "Esa-M-JZ",
@@ -34,6 +34,7 @@
     "cordis.patch.yml",
     "SKILL.md",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "docs/"
   ],

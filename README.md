@@ -153,7 +153,7 @@ dsh plugin --profile desktop add agent-skill-router
 备用：用 GitHub Release 的 tgz 安装：
 
 ```bash
-dsh plugin --profile desktop add https://github.com/Esa-M-JZ/agent-skill-router/releases/download/v0.2.0/agent-skill-router-0.2.0.tgz
+dsh plugin --profile desktop add https://github.com/Esa-M-JZ/agent-skill-router/releases/download/v0.2.1/agent-skill-router-0.2.1.tgz
 ```
 
 2. 编辑 `~/.dsh/profiles/desktop/package.json`，在 `dsh.profile.bundles` 里加上 `"agent-skill-router"`：
@@ -205,6 +205,12 @@ dsh plugin --profile desktop add https://github.com/Esa-M-JZ/agent-skill-router/
 - **测试**：`npm test`，39 个用例全过（路由命中与假阳性、`skipIf`、`also`、已安装过滤、规则文件优先级、CLI 各命令、扫描容错）。
 - **踩坑记录**：不要在会话 append 的回调里同步调 `agent.inject()`——DSH 会报 `session append cannot reenter while another append is being published`。插件协议是：消息入库时只暂存（`queued`），等 `agent/status` 翻成 `running`（setPhase 之后、driver 领取消息之前）再注入；若 agent 本来就在 running，则 `setImmediate` 注入；没被消费的提示在回到 idle 时从 inbox 移除。
 
+### DSH 0.4.0-rc.1 复验（2026-12-28）
+
+- DSH 0.4 启动时会按 `engines.dsh` 检查插件，不满足的 bundle 会被**静默跳过**；本包一直声明的是开放下限 `>=0.2.1-rc.2`（不设上限），所以升级后无需改代码即可加载。
+- 实跑证据：升级后的会话里 `~/.dsh/skill-router/decisions.jsonl` 照常记录 `queued → inject (via: status) → used (afterHint: true)`，提示注入与 skill 加载链路正常。
+- 0.2.1 起在 README/CHANGELOG 中记录该复验结果；无代码改动。
+
 ## 目录结构
 
 ```
@@ -226,7 +232,7 @@ agent-skill-router/
 git clone https://github.com/Esa-M-JZ/agent-skill-router.git
 cd agent-skill-router
 npm test          # node --test，39 个用例
-npm pack          # 生成 agent-skill-router-0.2.0.tgz
+npm pack          # 生成 agent-skill-router-0.2.1.tgz
 ```
 
 ## 限制
