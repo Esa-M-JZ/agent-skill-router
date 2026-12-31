@@ -23,6 +23,41 @@
 - **自动只推荐你装了的**：CLI 会扫描本机各 Agent 的 skills 目录，规则里指向不存在的 skill 会被自动过滤——别人的规则表可以直接抄。
 - **一份规则，三种用法**：通用 `SKILL.md`（任何支持 Agent Skills 的 Agent）、CLI / 库、DSH 原生插件。
 
+## English quick start
+
+**Agent Skill Router** is an MIT-licensed, deterministic task-to-skill recommender. It matches a message against editable local rules and suggests the relevant installed skills. The routing step itself makes no model calls; it does not guarantee that an agent will follow the recommendation, or remove the cost of the agent's own model requests.
+
+- Source and versioned assets: [v0.2.1 release](https://github.com/Esa-M-JZ/agent-skill-router/releases/tag/v0.2.1).
+- Official npm package: [agent-skill-router](https://www.npmjs.com/package/agent-skill-router) (Node.js 18+).
+- DSH community listing: [Open Plugin Market](https://dshopen.org/plugins/agent-skill-router/).
+
+### See a real rule match
+
+From a checkout of this repository, run these commands without installing dependencies or modifying your rules:
+
+```sh
+node bin/skill-router.mjs route "Build a landing page" --rules rules.json --all --json
+node bin/skill-router.mjs route "What is 17 + 25?" --rules rules.json --all --json
+```
+
+Verified with the v0.2.1 bundled rules on 2026-12-31. Selected fields from the first actual result:
+
+```json
+{"matched": true, "reason": "hit", "ruleId": "web-new", "skills": ["hallmark", "taste-skill"], "missing": [], "installedChecked": false}
+```
+
+The second command returned `matched: false`, `reason: "no-rule"`, and an empty `skills` array. This is expected: the router is silent on unmatched tasks in text mode. These two tests use `--all` to illustrate **rule matching**, not to assert that the suggested skills are installed.
+
+For normal use, omit `--all` to enable the installed-skill filter. Check `missing` and `reason: "none-installed"` if the desired skills are absent. A rule match is a recommendation, not a skill installation or permission to run arbitrary software. Rules are evaluated in order; they can miss a task or match a task too broadly, so inspect the JSON result and adjust the rules before relying on them.
+
+### Choose the integration that fits your client
+
+- **Portable Skill:** use the repository's `SKILL.md` and local Node.js CLI. In a client that supports Agent Skills, install it in that client's skill directory, then instruct the agent to run routing before new tasks. The client must actually load the skill.
+- **CLI:** `npx agent-skill-router@0.2.1 route "Build a landing page" --json`. A package download may be needed when it is not already available. For the local/offline example above, use the checkout instead.
+- **DSH plugin:** use the DSH Desktop bundled CLI and enable the bundle as documented below. This is the native automatic-injection integration; DSH 0.4.0-rc.1 was verified by the maintainer. Scan support for other client directories is not a guarantee that every client automatically invokes the router.
+
+Use the `--rules` flag or `rulesSource` in JSON to confirm which rule file was used. No match, a missing skill, and a client integration problem are different issues; the diagnostic fields help tell them apart.
+
 ## 它解决什么问题（实测）
 
 2026-12 在作者本机 DeepSeek Harness 上做的统计：**55 个 skill、25 个会话、跨 2 个月**——
